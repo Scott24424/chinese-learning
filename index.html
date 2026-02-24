@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>중국어 학습 - 汤姆的新班级</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --pink:   #f9a8d4;
+      --pink2:  #fce7f3;
+      --sky:    #7dd3fc;
+      --sky2:   #e0f2fe;
+      --purple: #c4b5fd;
+      --purple2:#ede9fe;
+      --green:  #86efac;
+      --green2: #dcfce7;
+      --red:    #fca5a5;
+      --red2:   #fee2e2;
+      --gray:   #6b7280;
+      --dark:   #1e293b;
+      --white:  #ffffff;
+      --radius: 16px;
+      --shadow: 0 4px 24px rgba(0,0,0,.10);
+    }
+    body {
+      font-family: 'Segoe UI', 'Apple SD Gothic Neo', sans-serif;
+      background: linear-gradient(135deg, #fce7f3 0%, #e0f2fe 50%, #ede9fe 100%);
+      min-height: 100vh;
+      color: var(--dark);
+    }
+
+    /* ── Layout ── */
+    .app { max-width: 960px; margin: 0 auto; padding: 16px; }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      padding: 20px 0 12px;
+    }
+    header h1 {
+      font-size: 3.2rem;
+      font-family: 'Noto Sans SC', sans-serif;
+      font-weight: 800;
+      background: linear-gradient(90deg, #ec4899, #6366f1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+    header p { color: var(--gray); font-size: .85rem; }
+
+    /* ── Nav tabs ── */
+    .nav {
+      display: flex;
+      gap: 8px;
+      margin: 16px 0;
+      background: rgba(255,255,255,.6);
+      border-radius: var(--radius);
+      padding: 6px;
+      backdrop-filter: blur(8px);
+    }
+    .nav-btn {
+      flex: 1;
+      padding: 10px 6px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: .85rem;
+      font-weight: 700;
+      transition: all .2s;
+      background: transparent;
+      color: var(--gray);
+    }
+    .nav-btn.active {
+      background: var(--white);
+      color: var(--dark);
+      box-shadow: var(--shadow);
+    }
+
+    /* ── Card ── */
+    .card {
+      background: rgba(255,255,255,.85);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    /* ── Progress bar ── */
+    .progress-wrap { margin-bottom: 16px; }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: .8rem;
+      color: var(--gray);
+      margin-bottom: 6px;
+    }
+    .progress-bar {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--pink), var(--sky));
+      border-radius: 99px;
+      transition: width .4s;
+    }
+
+    /* ── Display mode toggles ── */
+    .toggle-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .toggle-btn {
+      padding: 8px 16px;
+      border-radius: 99px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      font-size: .82rem;
+      font-weight: 700;
+      transition: all .2s;
+    }
+    .toggle-btn.hanzi  { background: var(--pink2);   color: #be185d; border-color: var(--pink); }
+    .toggle-btn.pinyin { background: var(--sky2);    color: #0369a1; border-color: var(--sky); }
+    .toggle-btn.korean { background: var(--purple2); color: #6d28d9; border-color: var(--purple); }
+    .toggle-btn.off { opacity: .35; border-color: transparent; }
+
+    /* ── Sentence card ── */
+    .sentence-list { display: flex; flex-direction: column; gap: 14px; }
+    .sentence-item {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.07);
+      transition: transform .15s;
+    }
+    .sentence-item:hover { transform: translateY(-2px); }
+
+    .hanzi-text {
+      font-size: 2.2rem;
+      font-family: 'Noto Sans SC', sans-serif;
+      font-weight: 700;
+      letter-spacing: .05em;
+      color: #be185d;
+      line-height: 1.4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pinyin-text {
+      font-size: 1.3rem;
+      color: #0369a1;
+      margin-top: 2px;
+      letter-spacing: .02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .korean-text {
+      font-size: .92rem;
+      color: #6d28d9;
+      margin-top: 4px;
+    }
+    .hidden { display: none !important; }
+
+    /* ── Memorize mode ── */
+    .memo-card {
+      text-align: center;
+      padding: 32px 24px;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .memo-hanzi { font-size: 3rem; font-family: 'Noto Sans SC', sans-serif; font-weight: 700; color: #be185d; line-height: 1.2; white-space: pre-line; }
+    .memo-pinyin { font-size: 1.3rem; color: #0369a1; }
+    .memo-korean { font-size: 1.1rem; color: #6d28d9; }
+    .reveal-btn {
+      margin-top: 12px;
+      padding: 10px 28px;
+      border-radius: 99px;
+      border: none;
+      cursor: pointer;
+      font-size: .9rem;
+      font-weight: 700;
+      transition: all .2s;
+    }
+    .reveal-btn.show-pinyin { background: var(--sky2); color: #0369a1; }
+    .reveal-btn.show-korean { background: var(--purple2); color: #6d28d9; }
+    .speak-btn {
+      margin-top: 16px;
+      padding: 12px 32px;
+      border-radius: 99px;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 700;
+      background: var(--pink2);
+      color: #be185d;
+      transition: all .2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.10);
+    }
+    .speak-btn:hover { background: var(--pink); color: #fff; transform: translateY(-1px); }
+    .speak-btn.speaking { background: var(--pink); color: #fff; animation: pulse 1s infinite; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: .6; }
+    }
+
+    .step-indicator {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+      justify-content: center;
+    }
+    .step-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      transition: background .2s;
+    }
+    .step-dot.active { background: var(--pink); }
+    .step-dot.done   { background: var(--sky); }
+
+    /* ── Buttons ── */
+    .btn {
+      padding: 12px 28px;
+      border-radius: 99px;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 700;
+      transition: all .2s;
+      box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    }
+    .btn-primary { background: linear-gradient(135deg, #ec4899, #6366f1); color: #fff; }
+    .btn-primary:hover { opacity: .88; transform: translateY(-1px); }
+    .btn-secondary { background: var(--white); color: var(--dark); border: 2px solid #e2e8f0; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .btn-row { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+
+    /* ── Quiz mode ── */
+    .quiz-type-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .quiz-type-btn {
+      padding: 8px 14px;
+      border-radius: 99px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      font-size: .8rem;
+      font-weight: 700;
+      transition: all .2s;
+      background: var(--white);
+      color: var(--gray);
+      border-color: #e2e8f0;
+    }
+    .quiz-type-btn.active { background: var(--pink2); color: #be185d; border-color: var(--pink); }
+
+    .quiz-question {
+      text-align: center;
+      padding: 28px 16px;
+      background: linear-gradient(135deg, var(--pink2), var(--sky2));
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+    }
+    .quiz-q-label { font-size: .8rem; color: var(--gray); margin-bottom: 8px; }
+    .quiz-q-hanzi { font-size: 2.6rem; font-family: 'Noto Sans SC', sans-serif; font-weight: 700; color: #be185d; line-height: 1.3; }
+    .quiz-q-pinyin { font-size: 1.2rem; color: #0369a1; line-height: 1.5; }
+    .quiz-q-korean { font-size: 1.1rem; color: #6d28d9; }
+
+    .quiz-input-wrap { display: flex; gap: 8px; margin-bottom: 12px; }
+    .quiz-input {
+      flex: 1;
+      padding: 14px 18px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color .2s;
+      background: var(--white);
+    }
+    .quiz-input:focus { border-color: var(--pink); }
+    .quiz-input.correct { border-color: var(--green); background: var(--green2); }
+    .quiz-input.wrong   { border-color: var(--red);   background: var(--red2); }
+
+    .quiz-choices { display: flex; flex-direction: column; gap: 10px; }
+    .choice-btn {
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 2px solid #e2e8f0;
+      background: var(--white);
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      text-align: left;
+      transition: all .2s;
+    }
+    .choice-btn:hover:not(:disabled) { border-color: var(--pink); background: var(--pink2); }
+    .choice-btn.correct { border-color: #16a34a; background: var(--green2); color: #166534; }
+    .choice-btn.wrong   { border-color: #dc2626; background: var(--red2);   color: #991b1b; }
+    .choice-btn:disabled { cursor: default; }
+
+    .quiz-feedback {
+      text-align: center;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 8px;
+    }
+    .quiz-feedback.correct { background: var(--green2); color: #166534; }
+    .quiz-feedback.wrong   { background: var(--red2);   color: #991b1b; }
+
+    /* ── Score ── */
+    .score-board {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .score-chip {
+      flex: 1;
+      min-width: 80px;
+      padding: 12px;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .score-chip .num { font-size: 1.6rem; }
+    .score-chip .lbl { font-size: .75rem; color: var(--gray); }
+    .score-chip.total   { background: var(--sky2); }
+    .score-chip.correct { background: var(--green2); }
+    .score-chip.wrong   { background: var(--red2); }
+    .score-chip.pct     { background: var(--purple2); }
+
+    /* ── Wrong list ── */
+    .wrong-list-title {
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--gray);
+      margin-bottom: 10px;
+    }
+    .wrong-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--red2);
+      margin-bottom: 8px;
+      font-size: .9rem;
+    }
+    .wrong-item .w-hanzi { font-size: 1.2rem; font-weight: 800; color: #be185d; flex-shrink: 0; }
+    .wrong-item .w-rest  { color: var(--dark); }
+
+    /* ── Result screen ── */
+    .result-screen { text-align: center; padding: 24px 0; }
+    .result-emoji { font-size: 4rem; margin-bottom: 12px; }
+    .result-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 6px; }
+    .result-sub   { color: var(--gray); font-size: .9rem; margin-bottom: 20px; }
+
+    /* ── Misc ── */
+    .section-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--dark);
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: .75rem;
+      font-weight: 700;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .badge-pink   { background: var(--pink2);   color: #be185d; }
+    .badge-sky    { background: var(--sky2);    color: #0369a1; }
+    .badge-purple { background: var(--purple2); color: #6d28d9; }
+
+    @media (max-width: 400px) {
+      .memo-hanzi { font-size: 2.2rem; }
+      .quiz-q-hanzi { font-size: 2rem; }
+      .hanzi-text { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <header>
+    <h1>汤姆的新班级</h1>
+    <p>중국어 학습 카드 · 탕무의 새 반</p>
+  </header>
+
+  <!-- Nav -->
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showTab('browse')">📖 보기</button>
+    <button class="nav-btn" onclick="showTab('memo')">🧠 암기</button>
+    <button class="nav-btn" onclick="showTab('quiz')">✏️ 퀴즈</button>
+    <button class="nav-btn" onclick="showTab('review')">🔁 복습</button>
+  </nav>
+
+  <!-- ══════════ TAB: BROWSE ══════════ -->
+  <div id="tab-browse">
+    <div class="card">
+      <div class="section-title">표시 설정</div>
+      <div class="toggle-group">
+        <button class="toggle-btn hanzi"  id="tog-hanzi"  onclick="toggleDisplay('hanzi')">한자 漢字</button>
+        <button class="toggle-btn pinyin" id="tog-pinyin" onclick="toggleDisplay('pinyin')">병음 拼音</button>
+        <button class="toggle-btn korean" id="tog-korean" onclick="toggleDisplay('korean')">한글 뜻</button>
+      </div>
+    </div>
+    <div class="sentence-list" id="sentence-list"></div>
+  </div>
+
+  <!-- ══════════ TAB: MEMO ══════════ -->
+  <div id="tab-memo" class="hidden">
+    <div class="card">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>진행률</span>
+          <span id="memo-prog-label">0 / 0</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="memo-prog-fill" style="width:0%"></div></div>
+      </div>
+      <div class="step-indicator" id="memo-steps"></div>
+      <div class="memo-card" id="memo-card">
+        <div class="memo-hanzi" id="memo-hanzi"></div>
+        <div class="memo-pinyin hidden" id="memo-pinyin"></div>
+        <div class="memo-korean hidden" id="memo-korean"></div>
+        <div id="memo-reveal-btns"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="memoPrev()">← 이전</button>
+        <button class="btn btn-primary"   onclick="memoNext()">다음 →</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">학습 팁</div>
+      <p style="font-size:.85rem;color:var(--gray);line-height:1.7">
+        한자를 먼저 보고 ➜ 병음 확인 ➜ 한글 뜻 확인 순서로 학습하세요.<br>
+        소리 내어 읽으면 훨씬 효과적입니다!
+      </p>
+    </div>
+  </div>
+
+  <!-- ══════════ TAB: QUIZ ══════════ -->
+  <div id="tab-quiz" class="hidden">
+    <!-- quiz type -->
+    <div class="card">
+      <div class="section-title">퀴즈 유형</div>
+      <div class="quiz-type-group">
+        <button class="quiz-type-btn active" id="qt-h2p" onclick="setQuizType('h2p')">한자→병음</button>
+        <button class="quiz-type-btn"        id="qt-p2h" onclick="setQuizType('p2h')">병음→한자</button>
+        <button class="quiz-type-btn"        id="qt-k2h" onclick="setQuizType('k2h')">한글→한자</button>
+      </div>
+    </div>
+    <!-- score board -->
+    <div class="score-board">
+      <div class="score-chip total">  <div class="num" id="sc-total">0</div><div class="lbl">문제</div></div>
+      <div class="score-chip correct"><div class="num" id="sc-correct">0</div><div class="lbl">정답</div></div>
+      <div class="score-chip wrong">  <div class="num" id="sc-wrong">0</div><div class="lbl">오답</div></div>
+      <div class="score-chip pct">    <div class="num" id="sc-pct">0%</div><div class="lbl">정확도</div></div>
+    </div>
+    <!-- question -->
+    <div id="quiz-area"></div>
+    <!-- result -->
+    <div id="quiz-result" class="hidden"></div>
+  </div>
+
+  <!-- ══════════ TAB: REVIEW ══════════ -->
+  <div id="tab-review" class="hidden">
+    <div class="card" id="review-content">
+      <div class="result-screen">
+        <div class="result-emoji">📝</div>
+        <div class="result-title">틀린 문장 복습</div>
+        <div class="result-sub">퀴즈를 먼저 풀어 틀린 문장을 모아보세요.</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+/* ─────────────────────────────────────────
+   DATA — 汤姆的新班级
+───────────────────────────────────────── */
+const sentences = [
+  {
+    hanzi:  "汤姆的新班级",
+    pinyin: "Tāngmǔ de xīn bānjí",
+    korean: "탕무의 새 반"
+  },
+  {
+    hanzi:  "这个学期，我来到了新学校。",
+    pinyin: "Zhège xuéqī, wǒ láidào le xīn xuéxiào.",
+    korean: "이번 학기에 나는 새 학교에 왔다."
+  },
+  {
+    hanzi:  "我们班有二十一个学生，\n十三个女生，八个男生。",
+    pinyin: "Wǒmen bān yǒu èrshíyī gè xuésheng, shísān gè nǚshēng, bā gè nánshēng.",
+    korean: "우리 반에는 학생이 스물한 명 있는데, 여학생 열세 명, 남학생 여덟 명이다."
+  },
+  {
+    hanzi:  "在这里，我认识了许多新朋友。",
+    pinyin: "Zài zhèlǐ, wǒ rènshi le xǔduō xīn péngyou.",
+    korean: "여기서 나는 많은 새 친구들을 사귀었다."
+  },
+  {
+    hanzi:  "我经常和大卫、小云、\n海伦一起聊天儿、做游戏。",
+    pinyin: "Wǒ jīngcháng hé Dàwèi, Xiǎo Yún, Hǎilún yīqǐ liáotiānr, zuò yóuxì.",
+    korean: "나는 자주 다웨이, 샤오윈, 하이룬과 함께 수다를 떨고 게임을 한다."
+  },
+  {
+    hanzi:  "在新班级里，我非常快乐。",
+    pinyin: "Zài xīn bānjí lǐ, wǒ fēicháng kuàilè.",
+    korean: "새 반에서 나는 매우 즐겁다."
+  }
+];
+
+/* ─── State ─── */
+const state = JSON.parse(localStorage.getItem('cl-state') || '{}');
+let displaySet = new Set(state.displaySet || ['hanzi','pinyin','korean']);
+let memoIdx    = state.memoIdx    || 0;
+let memoStep   = 0; // 0=hanzi, 1=+pinyin, 2=+korean
+let quizType   = 'h2p';
+let quizIdx    = 0;
+let quizOrder  = [];
+let score      = state.score      || { total:0, correct:0, wrong:0 };
+let wrongSet   = state.wrongSet   || [];
+let quizAnswered = false;
+
+function save() {
+  localStorage.setItem('cl-state', JSON.stringify({
+    displaySet: [...displaySet],
+    memoIdx,
+    score,
+    wrongSet
+  }));
+}
+
+/* ─── Tabs ─── */
+const tabs = ['browse','memo','quiz','review'];
+function showTab(id) {
+  tabs.forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('hidden', t !== id);
+    document.querySelectorAll('.nav-btn')[tabs.indexOf(t)].classList.toggle('active', t === id);
+  });
+  if (id === 'memo')   renderMemo();
+  if (id === 'quiz')   startQuiz();
+  if (id === 'review') renderReview();
+}
+
+/* ─── Browse ─── */
+function toggleDisplay(type) {
+  if (displaySet.has(type)) {
+    if (displaySet.size === 1) return; // at least one must stay
+    displaySet.delete(type);
+    document.getElementById('tog-'+type).classList.add('off');
+  } else {
+    displaySet.add(type);
+    document.getElementById('tog-'+type).classList.remove('off');
+  }
+  save();
+  renderBrowse();
+}
+
+function renderBrowse() {
+  const el = document.getElementById('sentence-list');
+  el.innerHTML = sentences.map((s, i) => `
+    <div class="sentence-item">
+      <div class="hanzi-text ${displaySet.has('hanzi')  ? '' : 'hidden'}">${s.hanzi}</div>
+      <div class="pinyin-text ${displaySet.has('pinyin') ? '' : 'hidden'}">${s.pinyin}</div>
+      <div class="korean-text ${displaySet.has('korean') ? '' : 'hidden'}">${i+1}. ${s.korean}</div>
+    </div>
+  `).join('');
+}
+
+// init toggle buttons
+['hanzi','pinyin','korean'].forEach(t => {
+  if (!displaySet.has(t)) document.getElementById('tog-'+t).classList.add('off');
+});
+renderBrowse();
+
+/* ─── Memo ─── */
+function renderMemo() {
+  const total = sentences.length;
+  const pct   = Math.round(((memoIdx + 1) / total) * 100);
+  document.getElementById('memo-prog-label').textContent = `${memoIdx + 1} / ${total}`;
+  document.getElementById('memo-prog-fill').style.width  = pct + '%';
+
+  // step dots
+  const stepsEl = document.getElementById('memo-steps');
+  stepsEl.innerHTML = sentences.map((_, i) =>
+    `<div class="step-dot ${i < memoIdx ? 'done' : i === memoIdx ? 'active' : ''}"></div>`
+  ).join('');
+
+  const s = sentences[Math.min(memoIdx, total-1)];
+  document.getElementById('memo-hanzi').textContent  = s.hanzi;
+  document.getElementById('memo-pinyin').textContent = s.pinyin;
+  document.getElementById('memo-korean').textContent = s.korean;
+
+  // reset visibility
+  memoStep = 0;
+  document.getElementById('memo-hanzi').classList.add('hidden');
+  document.getElementById('memo-pinyin').classList.add('hidden');
+  document.getElementById('memo-korean').classList.add('hidden');
+
+  const btnsEl = document.getElementById('memo-reveal-btns');
+  btnsEl.innerHTML = `
+    <button class="reveal-btn show-pinyin" onclick="memoReveal('hanzi')">중국어 보기</button>
+    <button class="reveal-btn show-pinyin" onclick="memoReveal('pinyin')" style="margin-top:8px">병음 보기</button>
+    <button class="reveal-btn show-korean" onclick="memoReveal('korean')" style="margin-top:8px">뜻 보기</button>
+    <button class="speak-btn" id="speak-btn" onclick="speakHanzi()">
+      <span>🔊</span><span>듣기</span>
+    </button>
+  `;
+}
+
+function memoReveal(type) {
+  document.getElementById('memo-'+type).classList.remove('hidden');
+}
+
+/* ─── TTS ─── */
+let ttsVoice = null;
+
+function loadVoice() {
+  const voices = speechSynthesis.getVoices();
+  // 중국어(zh) 여성 목소리 우선 탐색
+  const zhVoices = voices.filter(v => v.lang.startsWith('zh'));
+  ttsVoice =
+    zhVoices.find(v => /female|woman|tingting|meijia|sinji|yaoyao|xiaoyi|xiaoxiao/i.test(v.name)) ||
+    zhVoices[0] ||
+    null;
+}
+
+speechSynthesis.addEventListener('voiceschanged', loadVoice);
+loadVoice();
+
+function speakHanzi() {
+  const s    = sentences[Math.min(memoIdx, sentences.length - 1)];
+  const text = s.hanzi.replace(/\n/g, '');
+  const btn  = document.getElementById('speak-btn');
+
+  speechSynthesis.cancel();
+
+  // cancel() 후 충분히 대기하여 앞부분 잘림 방지
+  // 첫 번째 speak는 묵음 더미로 엔진을 활성화한 뒤, 실제 텍스트를 재생
+  function doSpeak() {
+    const utter  = new SpeechSynthesisUtterance(text);
+    utter.lang   = 'zh-CN';
+    utter.rate   = 0.85;
+    utter.pitch  = 1.1;
+    if (ttsVoice) utter.voice = ttsVoice;
+
+    utter.onstart = () => {
+      if (btn) { btn.classList.add('speaking'); btn.querySelector('span:last-child').textContent = '재생 중…'; }
+    };
+    utter.onend = utter.onerror = () => {
+      if (btn) { btn.classList.remove('speaking'); btn.querySelector('span:last-child').textContent = '듣기'; }
+    };
+
+    speechSynthesis.speak(utter);
+  }
+
+  // 묵음 더미 utterance로 TTS 엔진 워밍업 후 실제 발음
+  const warmup = new SpeechSynthesisUtterance('\u200B'); // zero-width space
+  warmup.lang   = 'zh-CN';
+  warmup.volume = 0;
+  if (ttsVoice) warmup.voice = ttsVoice;
+  warmup.onend = () => setTimeout(doSpeak, 50);
+  warmup.onerror = () => setTimeout(doSpeak, 300);
+
+  setTimeout(() => {
+    speechSynthesis.speak(warmup);
+  }, 200);
+}
+
+function memoNext() {
+  if (memoIdx < sentences.length - 1) memoIdx++;
+  save();
+  renderMemo();
+}
+function memoPrev() {
+  if (memoIdx > 0) memoIdx--;
+  save();
+  renderMemo();
+}
+
+/* ─── Quiz ─── */
+function setQuizType(type) {
+  quizType = type;
+  ['h2p','p2h','k2h'].forEach(t => {
+    document.getElementById('qt-'+t).classList.toggle('active', t === type);
+  });
+  startQuiz();
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  quizIdx     = 0;
+  quizAnswered= false;
+  quizOrder   = shuffle(sentences.map((_,i) => i));
+  updateScore();
+  renderQuizQuestion();
+  document.getElementById('quiz-result').classList.add('hidden');
+  document.getElementById('quiz-area').classList.remove('hidden');
+}
+
+function updateScore() {
+  document.getElementById('sc-total').textContent   = score.total;
+  document.getElementById('sc-correct').textContent = score.correct;
+  document.getElementById('sc-wrong').textContent   = score.wrong;
+  const pct = score.total ? Math.round(score.correct/score.total*100) : 0;
+  document.getElementById('sc-pct').textContent = pct + '%';
+}
+
+function getChoices(correctIdx, field) {
+  const others = shuffle(sentences
+    .map((_,i) => i)
+    .filter(i => i !== correctIdx)
+  ).slice(0, 3);
+  return shuffle([correctIdx, ...others]).map(i => sentences[i][field]);
+}
+
+function renderQuizQuestion() {
+  if (quizIdx >= quizOrder.length) {
+    showQuizResult();
+    return;
+  }
+  quizAnswered = false;
+  const idx = quizOrder[quizIdx];
+  const s   = sentences[idx];
+
+  let qContent = '';
+  let choices  = [];
+
+  if (quizType === 'h2p') {
+    qContent = `<div class="quiz-q-label">한자를 보고 병음을 고르세요</div>
+                <div class="quiz-q-hanzi">${s.hanzi}</div>`;
+    choices  = getChoices(idx, 'pinyin');
+  } else if (quizType === 'p2h') {
+    qContent = `<div class="quiz-q-label">병음을 보고 한자를 고르세요</div>
+                <div class="quiz-q-pinyin">${s.pinyin}</div>`;
+    choices  = getChoices(idx, 'hanzi');
+  } else {
+    qContent = `<div class="quiz-q-label">한글 뜻을 보고 한자를 고르세요</div>
+                <div class="quiz-q-korean">${s.korean}</div>`;
+    choices  = getChoices(idx, 'hanzi');
+  }
+
+  const correctAnswer = quizType === 'h2p' ? s.pinyin : s.hanzi;
+
+  const choicesHTML = choices.map(c => `
+    <button class="choice-btn" onclick="checkAnswer(this, '${escAttr(c)}', '${escAttr(correctAnswer)}', ${idx})">
+      ${c}
+    </button>
+  `).join('');
+
+  const progressPct = Math.round(quizIdx / quizOrder.length * 100);
+
+  document.getElementById('quiz-area').innerHTML = `
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>문제 ${quizIdx+1} / ${quizOrder.length}</span>
+        <span>${progressPct}%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${progressPct}%"></div></div>
+    </div>
+    <div class="quiz-question">${qContent}</div>
+    <div class="quiz-choices">${choicesHTML}</div>
+    <div id="quiz-feedback" class="hidden quiz-feedback"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="quiz-skip-btn" onclick="skipQuestion(${idx})">건너뛰기</button>
+    </div>
+  `;
+}
+
+function escAttr(str) {
+  return str.replace(/'/g, "&#39;").replace(/"/g, '&quot;');
+}
+
+function checkAnswer(btn, chosen, correct, sentenceIdx) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+
+  const isCorrect = chosen === correct;
+  score.total++;
+  if (isCorrect) {
+    score.correct++;
+    btn.classList.add('correct');
+    // remove from wrongSet if was wrong before
+    wrongSet = wrongSet.filter(i => i !== sentenceIdx);
+  } else {
+    score.wrong++;
+    btn.classList.add('wrong');
+    if (!wrongSet.includes(sentenceIdx)) wrongSet.push(sentenceIdx);
+    // highlight correct
+    document.querySelectorAll('.choice-btn').forEach(b => {
+      if (b.textContent.trim() === correct.trim()) b.classList.add('correct');
+    });
+  }
+  document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('quiz-feedback');
+  fb.className = 'quiz-feedback ' + (isCorrect ? 'correct' : 'wrong');
+  fb.textContent = isCorrect ? '🎉 정답입니다!' : `❌ 오답 — 정답: ${correct}`;
+  fb.classList.remove('hidden');
+  document.getElementById('quiz-skip-btn').textContent = '다음 문제 →';
+  document.getElementById('quiz-skip-btn').onclick = () => nextQuestion();
+
+  save();
+  updateScore();
+}
+
+function skipQuestion(sentenceIdx) {
+  if (!quizAnswered) {
+    score.total++;
+    score.wrong++;
+    if (!wrongSet.includes(sentenceIdx)) wrongSet.push(sentenceIdx);
+    save();
+    updateScore();
+  }
+  nextQuestion();
+}
+
+function nextQuestion() {
+  quizIdx++;
+  renderQuizQuestion();
+}
+
+function showQuizResult() {
+  const pct = score.total ? Math.round(score.correct/score.total*100) : 0;
+  let emoji = pct >= 90 ? '🏆' : pct >= 70 ? '😊' : pct >= 50 ? '😅' : '💪';
+  let msg   = pct >= 90 ? '훌륭해요!' : pct >= 70 ? '잘 했어요!' : pct >= 50 ? '조금 더 연습해요!' : '다시 도전해봐요!';
+
+  document.getElementById('quiz-area').classList.add('hidden');
+  const res = document.getElementById('quiz-result');
+  res.classList.remove('hidden');
+  res.innerHTML = `
+    <div class="card result-screen">
+      <div class="result-emoji">${emoji}</div>
+      <div class="result-title">${msg}</div>
+      <div class="result-sub">${score.correct} / ${score.total} 정답 · 정확도 ${pct}%</div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="startQuiz()">다시 풀기</button>
+        <button class="btn btn-secondary" onclick="startWrongQuiz()">틀린 것만</button>
+      </div>
+    </div>
+  `;
+}
+
+function startWrongQuiz() {
+  if (wrongSet.length === 0) {
+    alert('틀린 문장이 없습니다! 🎉');
+    return;
+  }
+  quizIdx      = 0;
+  quizAnswered = false;
+  quizOrder    = shuffle([...wrongSet]);
+  renderQuizQuestion();
+  document.getElementById('quiz-result').classList.add('hidden');
+  document.getElementById('quiz-area').classList.remove('hidden');
+}
+
+/* ─── Review ─── */
+function renderReview() {
+  const el = document.getElementById('review-content');
+  if (wrongSet.length === 0) {
+    el.innerHTML = `
+      <div class="result-screen">
+        <div class="result-emoji">${score.total > 0 ? '🎉' : '📝'}</div>
+        <div class="result-title">${score.total > 0 ? '틀린 문장이 없어요!' : '틀린 문장 복습'}</div>
+        <div class="result-sub">${score.total > 0 ? '모든 문제를 맞혔습니다.' : '퀴즈를 먼저 풀어 틀린 문장을 모아보세요.'}</div>
+      </div>`;
+    return;
+  }
+
+  const wrongSentences = wrongSet.map(i => sentences[i]);
+  el.innerHTML = `
+    <div class="section-title">틀린 문장 <span class="badge badge-pink">${wrongSentences.length}개</span></div>
+    <div class="wrong-list-title">아래 문장들을 다시 확인하세요.</div>
+    ${wrongSentences.map(s => `
+      <div class="wrong-item">
+        <div class="w-hanzi">${s.hanzi.slice(0,4)}…</div>
+        <div class="w-rest">
+          <div style="font-weight:700">${s.hanzi}</div>
+          <div style="font-size:.82rem;color:#0369a1">${s.pinyin}</div>
+          <div style="font-size:.82rem;color:#6d28d9">${s.korean}</div>
+        </div>
+      </div>
+    `).join('')}
+    <div class="btn-row" style="margin-top:16px">
+      <button class="btn btn-primary" onclick="startWrongQuiz(); showTab('quiz')">틀린 것만 퀴즈</button>
+      <button class="btn btn-secondary" onclick="resetWrong()">초기화</button>
+    </div>
+  `;
+}
+
+function resetWrong() {
+  wrongSet = [];
+  score    = { total:0, correct:0, wrong:0 };
+  save();
+  renderReview();
+  updateScore();
+}
+
+// init memo
+renderMemo();
+</script>
+</body>
+</html>
